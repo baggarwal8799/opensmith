@@ -1,0 +1,13 @@
+{
+  "name": "opensmith-shop-node",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Demo shop in Node.js: reads Flagsmith flags through OpenFeature + OFREP only (no Flagsmith SDK)",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": {
+    "@openfeature/server-sdk": "^1.23.0",
+    "@openfeature/ofrep-provider": "^0.2.5"
+  }
+}

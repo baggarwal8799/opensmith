@@ -1,0 +1,17 @@
+{
+  "name": "opensmith-shop-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Demo shop in the browser: reads Flagsmith flags through the OpenFeature web SDK + OFREP web provider only (no Flagsmith SDK)",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --format=esm --minify --target=es2022 --outfile=public/app.js"
+  },
+  "dependencies": {
+    "@openfeature/web-sdk": "^1.10.0",
+    "@openfeature/ofrep-web-provider": "^0.4.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

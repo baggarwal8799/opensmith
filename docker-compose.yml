@@ -1,0 +1,162 @@
+# The whole OpenSmith demo: self-hosted Flagsmith, OpenSmith, and the same shop in Node.js, Python, Go, .NET and the browser.
+#
+# Use ./demo.sh, which starts Flagsmith, seeds it, then starts the rest.
+# Ports can be changed with FLAGSMITH_PORT, OPENSMITH_PORT, SHOP_NODE_PORT, SHOP_PYTHON_PORT, SHOP_GO_PORT,
+# SHOP_DOTNET_PORT and SHOP_WEB_PORT.
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:password@postgres:5432/flagsmith
+  USE_POSTGRES_FOR_ANALYTICS: "true"
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: "*"
+  FLAGSMITH_DOMAIN: localhost:${FLAGSMITH_PORT:-8000}
+  DJANGO_SECRET_KEY: local-demo-only-change-me
+  WAREHOUSE_CREDENTIALS_SECRET: local-demo-only-change-me
+  TASK_RUN_METHOD: TASK_PROCESSOR
+  EXPERIMENTATION_ENABLED: "true"
+
+x-flagsmith-image: &flagsmith-image docker.flagsmith.com/flagsmith/flagsmith:${FLAGSMITH_VERSION:-2.295.2}
+
+volumes:
+  pgdata:
+
+services:
+  postgres:
+    image: postgres:15.5-alpine
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: flagsmith
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d flagsmith -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    mem_limit: 512m
+
+  migrate-db:
+    image: *flagsmith-image
+    command: [migrate]
+    environment: *flagsmith-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1g
+
+  flagsmith:
+    image: *flagsmith-image
+    command: [serve]
+    environment: *flagsmith-env
+    ports:
+      - "127.0.0.1:${FLAGSMITH_PORT:-8000}:8000"
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/liveness/', timeout=2)\""]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 1500m
+
+  flagsmith-task-processor:
+    image: *flagsmith-image
+    command: [run-task-processor]
+    environment: *flagsmith-env
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+    mem_limit: 1g
+
+  opensmith:
+    build: .
+    environment:
+      FLAGSMITH_API_URL: http://flagsmith:8000/api/v1/
+      OPENSMITH_SERVER_KEYS: ${OPENSMITH_SERVER_KEYS:-}
+      OPENSMITH_REFRESH_SECONDS: "5"
+    ports:
+      - "127.0.0.1:${OPENSMITH_PORT:-8080}:8080"
+    depends_on:
+      flagsmith:
+        condition: service_healthy
+    restart: on-failure
+    mem_limit: 512m
+    profiles: [app]
+
+  shop-node:
+    init: true  # a tiny init as PID 1 forwards SIGTERM, so 'down' stops it at once
+    build:
+      context: ./demo
+      dockerfile: shop-node/Dockerfile
+    environment: &shop-env
+      OPENSMITH_URL: http://opensmith:8080
+      FLAGSMITH_CLIENT_KEY: ${FLAGSMITH_CLIENT_KEY:-}
+    ports:
+      - "127.0.0.1:${SHOP_NODE_PORT:-3001}:3001"
+    depends_on:
+      opensmith:
+        condition: service_healthy
+    restart: on-failure
+    mem_limit: 256m
+    profiles: [app]
+
+  shop-python:
+    init: true  # a tiny init as PID 1 forwards SIGTERM, so 'down' stops it at once
+    build:
+      context: ./demo
+      dockerfile: shop-python/Dockerfile
+    environment: *shop-env
+    ports:
+      - "127.0.0.1:${SHOP_PYTHON_PORT:-3002}:3002"
+    depends_on:
+      opensmith:
+        condition: service_healthy
+    restart: on-failure
+    mem_limit: 256m
+    profiles: [app]
+
+  shop-go:
+    build:
+      context: ./demo
+      dockerfile: shop-go/Dockerfile
+    environment: *shop-env
+    ports:
+      - "127.0.0.1:${SHOP_GO_PORT:-3003}:3003"
+    depends_on:
+      opensmith:
+        condition: service_healthy
+    restart: on-failure
+    mem_limit: 128m
+    profiles: [app]
+
+  shop-dotnet:
+    build:
+      context: ./demo
+      dockerfile: shop-dotnet/Dockerfile
+    environment: *shop-env
+    ports:
+      - "127.0.0.1:${SHOP_DOTNET_PORT:-3005}:3005"
+    depends_on:
+      opensmith:
+        condition: service_healthy
+    restart: on-failure
+    mem_limit: 256m
+    profiles: [app]
+
+  shop-web:
+    build:
+      context: ./demo
+      dockerfile: shop-web/Dockerfile
+    environment:
+      # The browser calls OpenSmith directly, so it needs the address as seen from the host.
+      OPENSMITH_PUBLIC_URL: http://localhost:${OPENSMITH_PORT:-8080}
+      FLAGSMITH_CLIENT_KEY: ${FLAGSMITH_CLIENT_KEY:-}
+    ports:
+      - "127.0.0.1:${SHOP_WEB_PORT:-3004}:80"
+    depends_on:
+      opensmith:
+        condition: service_healthy
+    restart: on-failure
+    mem_limit: 128m
+    profiles: [app]
