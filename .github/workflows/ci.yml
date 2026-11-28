@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types, unit and OFREP contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Quick checks
+        run: ./scripts/check.sh --quick
+
+  go-shop:
+    name: Go shop (vet and build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache-dependency-path: demo/shop-go/go.sum
+      - name: gofmt, vet and build
+        working-directory: demo/shop-go
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go build -o /tmp/shop .
+
+  dotnet-shop:
+    name: .NET shop (build, warnings as errors)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - name: Build
+        working-directory: demo/shop-dotnet
+        run: dotnet build -c Release
+
+  integration:
+    name: Live demo and integration tests (self-hosted Flagsmith + Node, Python, Go, .NET, browser)
+    needs: [checks, go-shop, dotnet-shop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Start the demo (Flagsmith, OpenSmith, five shops)
+        run: ./demo.sh
+      - name: Install headless Chromium for the browser shop tests
+        run: uv run --with playwright==1.65.2 python -m playwright install --with-deps chromium
+      - name: Integration tests (five shops, including the browser one in Chromium)
+        run: |
+          set -a; source .env.demo; set +a
+          uv run --with playwright==1.65.2 pytest -m integration tests/integration -v
+      - name: Simulated shoppers and the Flagsmith experiment result
+        run: python3 scripts/traffic.py --visitors 300 --wait 30
+      - name: A new experiment must count exactly what the shops sent
+        run: python3 scripts/calibrate.py --runs 1 --visitors 600 --check
+      - name: Container logs
+        if: failure()
+        run: docker compose --profile app logs --no-color --tail 200
+      - name: Stop the demo
+        if: always()
+        run: ./demo.sh reset
