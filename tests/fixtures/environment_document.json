@@ -1,0 +1,218 @@
+{
+  "allow_client_traits": true,
+  "api_key": "test_client_key",
+  "feature_states": [
+    {
+      "django_id": 6,
+      "enabled": true,
+      "feature": {
+        "id": 5,
+        "name": "free_shipping_banner",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": null,
+      "featurestate_uuid": "548ab0dc-859f-49f8-9805-0e5b4d6b008b",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 7,
+      "enabled": false,
+      "feature": {
+        "id": 6,
+        "name": "legacy_search",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": null,
+      "featurestate_uuid": "b3b07cd3-69b5-4ac6-bd70-c045c65d908a",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 8,
+      "enabled": true,
+      "feature": {
+        "id": 7,
+        "name": "discount_percent",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": 10,
+      "featurestate_uuid": "84483a59-aa48-4eef-ae80-cbe8da6d0d1f",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 9,
+      "enabled": true,
+      "feature": {
+        "id": 8,
+        "name": "ui_config",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "{\"accent\": \"#2563eb\", \"showReviews\": true, \"maxItems\": 12}",
+      "featurestate_uuid": "f48c7625-7ff0-4a66-9e1a-49e746508d72",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 11,
+      "enabled": false,
+      "feature": {
+        "id": 9,
+        "name": "checkout_cta",
+        "type": "MULTIVARIATE"
+      },
+      "feature_segment": null,
+      "feature_state_value": "blue",
+      "featurestate_uuid": "383ce4ca-d09e-4146-bac5-424337078430",
+      "metadata": {
+        "experiment": {
+          "id": 2,
+          "in_experiment": false,
+          "name": "Green checkout button"
+        }
+      },
+      "multivariate_feature_state_values": [
+        {
+          "id": 4,
+          "multivariate_feature_option": {
+            "id": 3,
+            "key": "green",
+            "value": "green"
+          },
+          "mv_fs_value_uuid": "44955e07-7ad2-46a4-8902-d150436579e5",
+          "percentage_allocation": 0.0
+        }
+      ]
+    },
+    {
+      "django_id": 13,
+      "enabled": false,
+      "feature": {
+        "id": 10,
+        "name": "maintenance_notice",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "Checkout is down for maintenance",
+      "featurestate_uuid": "2e3e0bc1-aef6-4f1b-8646-2d68e64387bc",
+      "multivariate_feature_state_values": []
+    }
+  ],
+  "hide_disabled_flags": null,
+  "hide_sensitive_data": false,
+  "id": 2,
+  "identity_overrides": [],
+  "name": "Production",
+  "project": {
+    "enable_realtime_updates": false,
+    "hide_disabled_flags": false,
+    "id": 2,
+    "name": "OpenSmith Demo",
+    "organisation": {
+      "feature_analytics": false,
+      "id": 2,
+      "name": "OpenSmith",
+      "persist_trait_data": true,
+      "stop_serving_flags": false
+    },
+    "segments": [
+      {
+        "feature_states": [
+          {
+            "django_id": 10,
+            "enabled": true,
+            "feature": {
+              "id": 7,
+              "name": "discount_percent",
+              "type": "STANDARD"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": 20,
+            "featurestate_uuid": "74bfdbc0-a0ec-46a0-849f-c0310fd9896f",
+            "multivariate_feature_state_values": []
+          }
+        ],
+        "id": 2,
+        "name": "india",
+        "rules": [
+          {
+            "conditions": [],
+            "rules": [
+              {
+                "conditions": [
+                  {
+                    "operator": "EQUAL",
+                    "property_": "country",
+                    "value": "IN"
+                  }
+                ],
+                "rules": [],
+                "type": "ANY"
+              }
+            ],
+            "type": "ALL"
+          }
+        ]
+      },
+      {
+        "feature_states": [
+          {
+            "django_id": 12,
+            "enabled": true,
+            "feature": {
+              "id": 9,
+              "name": "checkout_cta",
+              "type": "MULTIVARIATE"
+            },
+            "feature_segment": {
+              "priority": 0
+            },
+            "feature_state_value": "blue",
+            "featurestate_uuid": "d05c545d-5848-4a25-a5a6-178fdc273b3a",
+            "metadata": {
+              "experiment": {
+                "id": 2,
+                "in_experiment": true,
+                "name": "Green checkout button"
+              }
+            },
+            "multivariate_feature_state_values": [
+              {
+                "id": 5,
+                "multivariate_feature_option": {
+                  "id": 3,
+                  "key": "green",
+                  "value": "green"
+                },
+                "mv_fs_value_uuid": "656fcb1e-eaa3-48e5-a171-586c5903d429",
+                "percentage_allocation": 50.0
+              }
+            ]
+          }
+        ],
+        "id": 3,
+        "name": "experiment-2-rollout",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "operator": "PERCENTAGE_SPLIT",
+                "property_": "$.identity.key",
+                "value": "100.0"
+              }
+            ],
+            "rules": [],
+            "type": "ALL"
+          }
+        ]
+      }
+    ],
+    "server_key_only_feature_ids": []
+  },
+  "updated_at": "2026-11-26T04:20:19.586086+00:00",
+  "use_identity_composite_key_for_hashing": true,
+  "use_identity_overrides_in_local_eval": true
+}
