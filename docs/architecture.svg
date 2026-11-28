@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 360" width="980" height="360" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>OpenSmith: apps use OpenFeature and OFREP; OpenSmith evaluates with Flagsmith's engine and sends experiment events to self-hosted Flagsmith</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="360" rx="14" fill="#ffffff"/>
+
+  <!-- Apps -->
+  <rect x="20" y="30" width="250" height="300" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="145" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Your apps</text>
+  <text x="145" y="82" text-anchor="middle" font-size="13" fill="#1e40af">OpenFeature SDK + OFREP provider</text>
+  <text x="145" y="100" text-anchor="middle" font-size="13" fill="#1e40af">no Flagsmith SDK</text>
+  <g font-size="14" fill="#0f172a">
+    <rect x="45" y="118" width="200" height="34" rx="8" fill="#ffffff" stroke="#bfdbfe"/><text x="145" y="140" text-anchor="middle">Node.js</text>
+    <rect x="45" y="158" width="200" height="34" rx="8" fill="#ffffff" stroke="#bfdbfe"/><text x="145" y="180" text-anchor="middle">Python · Go</text>
+    <rect x="45" y="198" width="200" height="34" rx="8" fill="#ffffff" stroke="#bfdbfe"/><text x="145" y="220" text-anchor="middle">.NET</text>
+    <rect x="45" y="238" width="200" height="34" rx="8" fill="#ffffff" stroke="#bfdbfe"/><text x="145" y="260" text-anchor="middle">Browser (polls, ETag/304)</text>
+    <text x="145" y="304" text-anchor="middle" font-size="12" fill="#475569">any language with an OFREP provider</text>
+  </g>
+
+  <!-- OpenSmith -->
+  <rect x="365" y="30" width="250" height="300" rx="12" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="490" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#4c1d95">OpenSmith</text>
+  <g font-size="13" fill="#1f2937">
+    <text x="385" y="98">• OFREP: one flag, or all flags</text>
+    <text x="385" y="124">• Flagsmith's own flag engine</text>
+    <text x="397" y="142" fill="#6b7280">(official Python SDK, in memory)</text>
+    <text x="385" y="168">• Flagsmith's access rules for</text>
+    <text x="397" y="186">the public client key</text>
+    <text x="385" y="212">• Records experiment exposures</text>
+    <text x="397" y="230">when it serves a variant</text>
+    <text x="385" y="256">• /opensmith/v1/track</text>
+    <text x="397" y="274">for conversions (purchase)</text>
+  </g>
+
+  <!-- Flagsmith -->
+  <rect x="710" y="30" width="250" height="300" rx="12" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="835" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#064e3b">Self-hosted Flagsmith</text>
+  <g font-size="13" fill="#1f2937">
+    <text x="730" y="98">• Flags, segments, remote config</text>
+    <text x="730" y="124">• Environment document</text>
+    <text x="742" y="142" fill="#6b7280">(read with a server-side key)</text>
+    <text x="730" y="168">• Experimentation:</text>
+    <text x="742" y="186">exposures + purchases,</text>
+    <text x="742" y="204">lift and chance to win</text>
+    <text x="730" y="230">• Dashboard: flip a flag, read</text>
+    <text x="742" y="248">the experiment's result</text>
+  </g>
+
+  <!-- arrows -->
+  <line x1="272" y1="130" x2="360" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="316" y="120" text-anchor="middle" font-size="12" fill="#334155">OFREP</text>
+  <line x1="272" y1="230" x2="360" y2="230" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="316" y="220" text-anchor="middle" font-size="12" fill="#334155">/track</text>
+
+  <line x1="705" y1="120" x2="620" y2="120" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="662" y="110" text-anchor="middle" font-size="12" fill="#334155">document</text>
+  <text x="662" y="138" text-anchor="middle" font-size="11" fill="#64748b">every 10 s</text>
+  <line x1="620" y1="215" x2="705" y2="215" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="662" y="205" text-anchor="middle" font-size="12" fill="#334155">events</text>
+  <text x="662" y="233" text-anchor="middle" font-size="11" fill="#64748b">$flag_exposure,</text>
+  <text x="662" y="247" text-anchor="middle" font-size="11" fill="#64748b">purchase</text>
+</svg>
